@@ -1,0 +1,52 @@
+#aurora-wish .welcome{
+  width:100%;height:100%;min-height:0;overflow:auto;padding:24px 0;
+  --star:clamp(68px,11.8vmin,118px);--space:clamp(16px,3.5vh,36px);
+  --headline:clamp(39px,6.1vmin,60px);--breath:clamp(24px,5.2vh,54px);
+}
+#aurora-wish .invitation h1{
+  background:linear-gradient(180deg,#ffffff 18%,#bcefff 74%,#8cd8ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px #52d4ff45);font-weight:600;
+}
+#aurora-wish .customize{
+  position:relative;gap:0;isolation:isolate;color:#edf7ff;
+  background:linear-gradient(125deg,#05162ee0,#0b1936c2);
+  border-radius:15px;border:1px solid #8ce6ff54;
+  box-shadow:0 8px 24px #0004,inset 0 0 24px #1d5d8c33;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#aurora-wish .customize:focus-within{border-color:#98f0ff;box-shadow:0 0 0 3px #5ae2ff28,0 8px 28px #0005}
+#aurora-wish .customize input[type=text]{
+  height:56px;min-width:0;outline:none;border:0;border-radius:15px;letter-spacing:.06em;
+  font:400 18px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;color:inherit;background:none;
+  padding:0 8px 0 21px;user-select:text;-webkit-user-select:text;caret-color:#7beeff;
+}
+#aurora-wish .customize input::placeholder{font-size:16px;letter-spacing:.025em;color:#8ea9c4}
+#aurora-wish .customize .attach{position:relative;padding:0;width:55px;height:54px;color:#a4eaff;border-radius:0 14px 14px 0}
+#aurora-wish .customize .attach::before{content:"";position:absolute;left:0;top:16px;width:1px;height:22px;background:#9eeeff3d}
+#aurora-wish .ignite{
+  display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:55px;
+  color:#071b2d;
+  background:linear-gradient(112deg,#7ae8ff 0%,#dff8ff 46%,#ffe6be 100%);
+  box-shadow:inset 0 1px #ffffffcc,0 8px 36px #58d8ff36;
+  font:600 17px/1.3 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.13em;
+  border-radius:15px;transition:transform .2s,box-shadow .2s;
+}
+#aurora-wish .ignite svg{width:21px;height:17px;filter:none;transition:transform .24s}
+#aurora-wish .ignite:hover{box-shadow:0 8px 40px #70e8ff55;transform:translateY(-1px)}
+#aurora-wish .ignite:hover svg{transform:translateX(3px)}
+#aurora-wish .ignite:focus-visible{outline:2px solid #d4f8ff;outline-offset:4px}
+#aurora-wish .ignite:active{transform:translateY(1px)}
+#aurora-wish .ignite:disabled{cursor:progress;opacity:.85}
+#aurora-wish .controls [data-edit]{position:fixed;left:calc(env(safe-area-inset-left,0px) + var(--edge));top:calc(env(safe-area-inset-top,0px) + var(--edge))}
+@media(max-height:570px){
+  #aurora-wish .welcome{--star:56px;--space:12px;--headline:33px;--breath:15px;padding:12px 0}
+  #aurora-wish .caption{margin-bottom:6px}
+  #aurora-wish .customize input[type=text],#aurora-wish .ignite,#aurora-wish .customize .attach{height:45px}
+  #aurora-wish .customize .attach::before{top:12px}
+  #aurora-wish #wish-warning{margin:6px 0}
+}
+@media(max-width:400px){
+  #aurora-wish .invitation{width:84%}
+  #aurora-wish .carol{font-size:10px;gap:10px}
+}
