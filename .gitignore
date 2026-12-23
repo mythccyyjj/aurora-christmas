@@ -6,3 +6,4 @@ work/*.wav
 work/shaders.json
 work/__pycache__/
 
+*.mp4
