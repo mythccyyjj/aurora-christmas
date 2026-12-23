@@ -208,20 +208,31 @@ function auroraPhoenix(pt, random, mark = null) {
     }
   }
 
-  // --- 6. TWO COMPANION CRYSTAL BUTTERFLIES (bones 39-44) ---
+  // --- 6. TWO COMPANION SWALLOWTAIL CRYSTAL BUTTERFLIES (bones 39-44) ---
   function crystalButterfly(base, cMain, cEdge) {
-    beam(base, [[-0.22, 0, 0.032], [0.22, 0, 0.032]], 380, 1.1, pearl, 0.9);
-    // Upper wing (base + 1) & lower wing (base + 2)
+    // Slender glowing body + delicate twin curved antennae
+    beam(base, [[-0.26, 0, 0.028], [0.24, 0, 0.026]], 400, 1.15, pearl, 0.88);
+    beam(base, [[0.22, 0.02, 0.008], [0.38, 0.14, 0.006], [0.46, 0.22, 0.004]], 260, 1.0, cEdge, 0.72);
+    beam(base, [[0.22, -0.02, 0.008], [0.38, -0.14, 0.006], [0.46, -0.22, 0.004]], 260, 1.0, cEdge, 0.72);
+    // Distinct sweeping forewing (larger, angled forward-out) + graceful hindwing (smaller, sweeping back)
     for (let side = 0; side < 2; side++) {
       const sgn = side === 0 ? 1 : -1;
       const b = base + 1 + side;
-      for (let i = 0; i < 900; i++) {
-        const ang = R(-0.35, PI * 0.92), edge = random() < 0.32;
-        const r = edge ? R(0.88, 1.0) : sqrt(random());
-        const rx = 0.56 * (0.65 + 0.35 * sin(ang * 2)) * r;
-        const ry = 0.46 * sin(ang) * r * sgn;
-        dot(13, rx * cos(ang * 0.45) - 0.12, ry, b, R(0.45, 1.2) * (edge ? 1.25 : 0.75), 0.88,
-          edge ? cEdge : mix(pearl, cMain, r));
+      for (let i = 0; i < 650; i++) {
+        // Forewing lobe
+        const t = R(0.05, PI * 0.95), rim = random() < 0.36;
+        const r = rim ? R(0.90, 1.0) : sqrt(random());
+        const fx = (0.04 + 0.52 * sin(t) * (0.75 + 0.35 * cos(t))) * r;
+        const fy = (0.10 + 0.62 * sin(t * 0.92)) * r * sgn;
+        dot(13, fx, fy, b, R(0.45, 1.18) * (rim ? 1.3 : 0.72), 0.86, rim ? cEdge : mix(pearl, cMain, r));
+      }
+      for (let i = 0; i < 380; i++) {
+        // Hindwing lobe with swallowtail taper
+        const t = R(0.08, PI * 0.92), rim = random() < 0.36;
+        const r = rim ? R(0.90, 1.0) : sqrt(random());
+        const hx = (-0.06 - 0.42 * sin(t)) * r;
+        const hy = (0.06 + 0.38 * sin(t)) * r * sgn;
+        dot(13, hx, hy, b, R(0.42, 1.12) * (rim ? 1.25 : 0.68), 0.84, rim ? cEdge : mix(cMain, violet, r * 0.6));
       }
     }
   }

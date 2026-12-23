@@ -120,19 +120,19 @@ function phoenixFlight(visit, hw) {
     }
   }
 
-  // 39-44: Two companion crystal butterflies dancing alongside the aurora wake
+  // 39-44: Two companion swallowtail crystal butterflies dancing near upper wing & tail wake
   const bSpecs = [
-    { base: 39, dx: -2.05, dy:  1.15, freq: 5.8, ph: 0.0, sc: 0.42 },
-    { base: 42, dx: -2.95, dy: -0.95, freq: 6.4, ph: 2.1, sc: 0.36 }
+    { base: 39, dx: -1.45, dy:  1.35, freq: 5.4, ph: 0.0, sc: 0.62 },
+    { base: 42, dx: -2.25, dy: -0.68, freq: 6.0, ph: 2.1, sc: 0.54 }
   ];
   for (const bs of bSpecs) {
-    const bx = px + (bs.dx + 0.35 * sin(visit * 2.1 + bs.ph)) * m;
-    const by = skyPath(bx, hw) + (bs.dy + 0.24 * cos(visit * 2.7 + bs.ph)) * m;
-    const bang = atan(skySlope(bx, hw)) + 0.18 * sin(visit * 3.0 + bs.ph);
-    const flutter = 0.55 * sin(visit * bs.freq * PI + bs.ph);
+    const bx = px + (bs.dx + 0.28 * sin(visit * 2.1 + bs.ph)) * m;
+    const by = skyPath(bx, hw) + (bs.dy + 0.22 * cos(visit * 2.6 + bs.ph)) * m;
+    const bang = atan(skySlope(bx, hw)) + 0.16 * sin(visit * 2.8 + bs.ph);
+    const flutter = 0.42 * sin(visit * bs.freq * PI + bs.ph);
     setBone(bs.base, bx, by, bang, S * bs.sc);
-    setBone(bs.base + 1, bx, by, bang + 0.45 + flutter, S * bs.sc);
-    setBone(bs.base + 2, bx, by, bang - 0.45 - flutter, S * bs.sc);
+    setBone(bs.base + 1, bx, by, bang + 0.22 + flutter, S * bs.sc);
+    setBone(bs.base + 2, bx, by, bang - 0.22 - flutter, S * bs.sc);
   }
 
   // Meta slots for masking & signature reveal

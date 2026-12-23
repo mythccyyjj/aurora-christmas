@@ -184,7 +184,7 @@ function auroraSky(canvas) {
       const ag = ctx.createRadialGradient(ax, ay, 8, ax, ay, max(w, h) * 0.45);
       ag.addColorStop(0, i === 0 ? 'rgba(34,240,196,0.16)' : 'rgba(130,86,255,0.14)');
       ag.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = ag; ctx.fillRect(0, 0, w, h * 0.58);
+      ctx.fillStyle = ag; ctx.fillRect(0, 0, w, h);
     }
     for (const [x, y, r, a, p, warm] of stars) {
       const tw = 0.55 + 0.44 * cos(p + t * (0.64 + r * 0.17));

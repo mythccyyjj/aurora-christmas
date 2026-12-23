@@ -102,10 +102,10 @@ void main() {
     float shimmer = isWindow > .5
       ? (.85 + .35 * flutter + .65 * flash)
       : (.55 + .35 * flutter + .38 * flash);
-    // Depth fog attenuation so distant panorama frames the tree without competing
-    float depthAtten = mix(.42, .82, smoothstep(-13., -7., pos.z));
-    col *= shimmer * (isWindow > .5 ? 1.15 : depthAtten * .72);
-    if (c > .75) { glint = 1.; size *= 2.4; }
+    // Depth fog attenuation so distant panorama frames the tree richly without competing
+    float depthAtten = mix(.56, .95, smoothstep(-13., -7., pos.z));
+    col *= shimmer * (isWindow > .5 ? 1.22 : depthAtten * .86);
+    if (c > .75) { glint = 1.; size *= 2.6; }
   }
 
   // --- k == -2: Polar snowfield & lake shore crystals ---
@@ -284,26 +284,26 @@ void main() {
       goal = vec3(p2, .12 * (v - .5));
       flakeCol = mix(vec3(.68, .88, 1.), vec3(1., .86, .62), b * b);
     } else if (rnd < .89) {
-      // Central glowing hexagonal diamond plate & rosette
+      // Central glowing hexagonal diamond plate & warm champagne-crystal rosette
       float hexA = a * tau;
       float sector = mod(hexA + pi / 6., pi / 3.) - pi / 6.;
       float hexR = .76 / max(.5, cos(sector));
-      float fill = v < .45 ? .96 + .04 * b : sqrt(b) * .95;
+      float fill = v < .48 ? .95 + .05 * b : sqrt(b) * .94;
       vec2 p2 = vec2(cos(hexA), sin(hexA)) * hexR * fill;
       goal = vec3(p2, .38 * (1. - fill * .7) * (w < .5 ? 1. : -1.));
-      flakeCol = mix(vec3(1., .86, .58), vec3(.95, .99, 1.), fill);
-    } else if (rnd < .95) {
-      // Outer crystalline orbital halo connecting the 6 snowflake tips
+      flakeCol = mix(vec3(1., .92, .72), vec3(.96, .99, 1.), .35 + .65 * fill) * 1.35;
+    } else if (rnd < .94) {
+      // Delicate circular gossamer stardust halo framing the 6 snowflake tips
       float ringA = a * tau;
-      float rRing = 2.94 + .08 * sin(ringA * 6.) + (v - .5) * .12;
-      goal = vec3(cos(ringA) * rRing, sin(ringA) * rRing, (w - .5) * .18);
-      flakeCol = mix(vec3(.24, .88, .92), vec3(.72, .52, 1.), .5 + .5 * sin(ringA * 3.));
+      float rRing = 3.06 + (v - .5) * .16;
+      goal = vec3(cos(ringA) * rRing, sin(ringA) * rRing, (w - .5) * .22);
+      flakeCol = mix(vec3(.22, .90, .92), vec3(.72, .52, 1.), .5 + .5 * sin(ringA * 3.)) * .68;
     } else {
       // Surrounding diamond mist aura
       float auraA = a * tau;
       float auraR = 1.4 + 2.4 * b;
       goal = vec3(cos(auraA) * auraR, sin(auraA) * auraR, (v - .5) * 1.4);
-      flakeCol = mix(vec3(.34, .82, 1.), vec3(1., .76, .88), w) * .55;
+      flakeCol = mix(vec3(.34, .82, 1.), vec3(1., .76, .88), w) * .52;
     }
 
     float pulse = 1. + .035 * pow(wave(t * 16.), 3.) + .018 * pow(wave(t * 32.), 5.);
@@ -423,8 +423,9 @@ void main() {
       } else if (k == 17) {
         glint = 1.; col *= .86 + .28 * flutter + flash;
       } else {
-        float shine = exp(-sq((point.x - 7. * sin(3. * t)) / .32));
-        col *= (.70 + .28 * flutter + .62 * flash + shine * .58);
+        float shine = exp(-sq((point.x - 7. * sin(3. * t)) / .36));
+        col *= (.70 + .28 * flutter + .62 * flash);
+        col += vec3(1.0, .86, .52) * shine * .52;
         if (d > .997) { size *= 7.6; glint = 1.; }
       }
       vec2 drop = vec2(point.x + .5 * (a - .5), skyPath(point.x, hw) - .32 * team + .3 * (b - .5));

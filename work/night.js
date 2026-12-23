@@ -53,28 +53,26 @@ vec3 auroraField(vec2 p, float t, float wishBoost){
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float speed = (i == 0 ? 1.0 : i == 1 ? -0.75 : 0.55);
-    float waveY = 1.65 + fi * 1.15
-                + .68 * sin(p.x * (.42 + fi * .14) + t * speed + fi * 2.1)
-                + .34 * cos(p.x * (.95 - fi * .18) - t * speed * 1.3 + fi);
+    float waveY = 1.15 + fi * 1.05
+                + .82 * sin(p.x * (.32 + fi * .10) + t * speed + fi * 2.1)
+                + .38 * cos(p.x * (.72 - fi * .14) - t * speed * 1.2 + fi);
     float dy = p.y - waveY;
-    // Sharp bright lower edge, silky tall vertical curtain fading upward
-    float lower = smoothstep(-.45, .14, dy);
-    float upper = exp(-max(0., dy) * (.48 + fi * .11));
-    // Vertical glowing aurora striations
-    float ray = .48 + .52 * fbm(vec2(p.x * (2.6 + fi * .9) + t * speed * .45, p.y * .22 - t * .15 + fi * 3.1));
-    float fine = .62 + .38 * sin(p.x * (7.5 + fi * 3.2) + t * 2. * speed + fbm(p * .6 + fi) * 5.0);
+    // Luminous silky lower aurora rim fading smoothly upward into violet-rose veil
+    float lower = smoothstep(-.55, .18, dy);
+    float upper = exp(-max(0., dy) * (.40 + fi * .09));
+    float ray = .52 + .48 * fbm(vec2(p.x * (1.6 + fi * .6) + t * speed * .40, p.y * .18 - t * .14 + fi * 3.1));
+    float fine = .72 + .28 * sin(p.x * (4.2 + fi * 2.0) + t * 1.6 * speed + fbm(p * .45 + fi) * 4.2);
     float curtain = lower * upper * ray * fine;
-    // Height color gradient: emerald-cyan rim -> ice blue mid -> aurora violet top
-    float h = clamp(dy * .32, 0., 1.);
-    vec3 cMint = vec3(.06, .88, .66);
-    vec3 cBlue = vec3(.14, .54, .98);
-    vec3 cViol = vec3(.52, .22, .88);
-    vec3 cRose = vec3(.78, .30, .62);
-    vec3 col = h < .42 ? mix(cMint, cBlue, h / .42) : mix(cBlue, i == 2 ? cRose : cViol, (h - .42) / .58);
-    float weight = i == 0 ? .26 : i == 1 ? .20 : .14;
+    float h = clamp(dy * .28, 0., 1.);
+    vec3 cMint = vec3(.06, .95, .70);
+    vec3 cBlue = vec3(.14, .60, 1.00);
+    vec3 cViol = vec3(.58, .26, .94);
+    vec3 cRose = vec3(.86, .34, .68);
+    vec3 col = h < .40 ? mix(cMint, cBlue, h / .40) : mix(cBlue, i == 2 ? cRose : cViol, (h - .40) / .60);
+    float weight = i == 0 ? .44 : i == 1 ? .34 : .24;
     acc += col * curtain * weight;
   }
-  return acc * (1. + .45 * wishBoost);
+  return acc * (1. + .48 * wishBoost);
 }
 
 // Smooth ACES-inspired filmic compression to keep 800k additive particles jewel-bright without white clipping
@@ -116,10 +114,10 @@ void main(){
     float y = -p.y - 3.52;
     float rip = noise(vec2(p.x * 3.8 + wind.x * 1.4, y * 105. + wind.y * 2.8));
     vec2 water = vec2(uv.x + (rip - .5) * .034, .5 + (-3.62 + 3.12 * y + .88 * (rip - .5)) * f / viewport.y);
-    vec3 rays = texture(b2, water).rgb * .34 + texture(b3, water).rgb * .56 + texture(b4, water).rgb * .34;
-    vec3 aurRefl = auroraField(vec2(p.x + (rip - .5) * .6, 2.2 + y * 1.4), t, wishBoost) * .62;
-    float mirrorFade = (1. - unveil * .78) * smoothstep(.14, .52, y) * exp(-1.12 * y);
-    sky += mirrorFade * (rays * (.42 + .26 * rip) + aurRefl * (.55 + .30 * rip));
+    vec3 rays = texture(b2, water).rgb * .44 + texture(b3, water).rgb * .68 + texture(b4, water).rgb * .40;
+    vec3 aurRefl = auroraField(vec2(p.x + (rip - .5) * .6, 2.0 + y * 1.4), t, wishBoost) * .68;
+    float mirrorFade = (1. - unveil * .66) * smoothstep(.10, .46, y) * exp(-1.02 * y);
+    sky += mirrorFade * (rays * (.48 + .28 * rip) + aurRefl * (.58 + .30 * rip));
   }
 
   vec3 center = texture(src, uv).rgb;

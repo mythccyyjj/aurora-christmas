@@ -116,79 +116,78 @@ function auroraScene(mark = null) {
     h += 0.24 * sin(x * 1.9) + 0.14 * cos(x * 4.1);
     return h;
   }
-  // 3A. Alpine Snow Peaks (42,000 particles)
+  // 3A. Alpine Snow Peaks (42,000 particles) with crisp silvery-cyan illuminated ridges
   for (let i = 0; i < 42000; i++) {
     const x = R(-16.0, 16.0);
-    const zLayer = random() < 0.55 ? R(-12.6, -10.4) : R(-10.2, -8.3);
-    const topY = ridgeHeight(x) + (zLayer < -10.3 ? 0.55 : -0.18);
-    const crestBias = random() < 0.34;
-    const drop = crestBias ? pow(random(), 3.2) * 0.48 : pow(random(), 1.35) * max(0.3, topY + 3.85);
+    const zLayer = random() < 0.52 ? R(-12.4, -10.2) : R(-10.0, -8.2);
+    const topY = ridgeHeight(x) + (zLayer < -10.1 ? 0.62 : -0.14);
+    const crestBias = random() < 0.42;
+    const drop = crestBias ? pow(random(), 3.6) * 0.40 : pow(random(), 1.35) * max(0.3, topY + 3.85);
     const y = topY - drop;
-    const snowRim = exp(-drop * 3.8);
-    const col = mix([0.07, 0.19, 0.42], mix(iceCyan, frostWhite, 0.6), snowRim * 0.85);
-    const dim = zLayer < -10.3 ? 0.42 : 0.62;
-    pt(-3, x + 0.05 * G(), y + 0.04 * G(), zLayer + 0.08 * G(),
-      R(1.15, 2.45) + snowRim * 0.5, mul(col, R(0.18, 0.66) * dim), 0.1, snowRim);
+    const snowRim = exp(-drop * 4.2);
+    const col = mix([0.10, 0.28, 0.58], mix(iceCyan, frostWhite, 0.72), snowRim * 0.92);
+    const dim = zLayer < -10.1 ? 0.64 : 0.88;
+    pt(-3, x + 0.04 * G(), y + 0.035 * G(), zLayer + 0.08 * G(),
+      R(1.25, 2.55) + snowRim * 0.75, mul(col, R(0.28, 0.88) * dim), 0.1, snowRim);
   }
 
-  // 3B. Fairy-Tale Multi-Spire Crystal Castle on left-rear bluff (16,000 particles)
-  // Placed at x ≈ -3.65, z ≈ -8.5 so it's clearly framed in BOTH 9:16 portrait and 16:9 desktop!
-  const castleX = -3.65, castleZ = -8.55, castleY = -3.22;
-  function castleTower(tx, tz, baseY, rad, bodyH, spireH, pts, hasWindows = true) {
-    const cx = castleX + tx, cz = castleZ + tz;
+  // 3B. Fairy-Tale Multi-Spire Crystal Castle (left-rear bluff) & Alpine Spire Pavilion (right-rear bluff)
+  // Positioned at x = -2.85 and +3.25 so BOTH frame the tree cleanly in 9:16 portrait AND 16:9 desktop!
+  const castleX = -2.85, castleZ = -9.45, castleY = -3.18;
+  function castleTower(ox, oz, baseY, rad, bodyH, spireH, pts, hasWindows = true) {
+    const cx = ox, cz = oz;
     for (let i = 0; i < pts; i++) {
       const q = random();
-      if (q < 0.48) {
-        // Cylindrical ice tower walls + glowing vertical ribs
-        const a = R(0, TAU), h = random(), rib = (i % 7 === 0);
+      if (q < 0.46) {
+        const a = R(0, TAU), h = random(), rib = (i % 6 === 0);
         const ang = rib ? Math.floor(random() * 8) * TAU / 8 : a;
         const y = baseY + h * bodyH;
-        const col = rib ? mix(iceCyan, frostWhite, 0.7) : mix([0.16, 0.36, 0.74], iceCyan, h * 0.6);
-        pt(-3, cx + rad * cos(ang), y, cz + rad * sin(ang), R(1.1, 2.2), mul(col, rib ? R(0.55, 1.05) : R(0.24, 0.58)), 0.3, h);
+        const col = rib ? mix(iceCyan, frostWhite, 0.78) : mix([0.18, 0.44, 0.84], iceCyan, h * 0.65);
+        pt(-3, cx + rad * cos(ang), y, cz + rad * sin(ang), R(1.15, 2.3), mul(col, rib ? R(0.68, 1.2) : R(0.32, 0.72)), 0.3, h);
       } else if (q < 0.84) {
-        // Tapered fairy-tale spire roof
-        const h = random(), a = R(0, TAU), r = rad * 1.14 * (1 - h);
-        const col = mix(iceCyan, h > 0.75 ? frostWhite : violet, h * 0.75);
+        const h = random(), a = R(0, TAU), r = rad * 1.16 * (1 - h);
+        const col = mix(iceCyan, h > 0.68 ? frostWhite : violet, h * 0.8);
         pt(-3, cx + r * cos(a), baseY + bodyH + h * spireH, cz + r * sin(a),
-          R(1.1, 2.3), mul(col, R(0.35, 0.92) * (0.65 + 0.5 * h)), 0.35, h);
+          R(1.15, 2.4), mul(col, R(0.45, 1.05) * (0.68 + 0.48 * h)), 0.35, h);
       } else if (hasWindows) {
-        // Warm golden glowing arched windows (gorgeous warm-cool contrast!)
-        const wy = baseY + bodyH * (0.25 + 0.55 * (Math.floor(random() * 3) / 2.5)) + R(-0.08, 0.08);
-        const wa = R(-0.9, 0.9); // facing front +z
-        pt(-3, cx + (rad + 0.02) * sin(wa), wy, cz + (rad + 0.02) * cos(wa),
-          R(1.7, 3.1), mul(mix(warmGold, champagne, random()), R(0.75, 1.35)), 0.6, 1.0);
+        // Distinct tall Gothic arched warm-golden windows (discrete window bays, not continuous bands!)
+        const bay = (Math.floor(random() * 3) - 1) * 0.46;
+        const row = Math.floor(random() * 2);
+        const wa = bay + R(-0.075, 0.075);
+        const wy = baseY + bodyH * (0.28 + row * 0.36) + R(-0.11, 0.11);
+        pt(-3, cx + (rad + 0.025) * sin(wa), wy, cz + (rad + 0.025) * cos(wa),
+          R(1.6, 2.85), mul(mix(warmGold, champagne, random()), R(0.82, 1.38)), 0.6, 1.0);
       } else {
-        // Battlement rim
         const a = R(0, TAU);
-        pt(-3, cx + rad * 1.06 * cos(a), baseY + bodyH, cz + rad * 1.06 * sin(a), R(1.3, 2.2), mul(frostWhite, 0.8), 0.3, 1);
+        pt(-3, cx + rad * 1.08 * cos(a), baseY + bodyH, cz + rad * 1.08 * sin(a), R(1.3, 2.3), mul(frostWhite, 0.9), 0.3, 1);
       }
     }
-    // Spire finial star
-    pt(-3, cx, baseY + bodyH + spireH + 0.06, cz, 4.8, mul(champagne, 1.35), 0.8, 1.0);
+    pt(-3, cx, baseY + bodyH + spireH + 0.06, cz, 5.2, mul(champagne, 1.45), 0.8, 1.0);
   }
-  castleTower( 0.00,  0.00, castleY,        0.42, 1.65, 1.35, 4800, true);  // Grand central keep
-  castleTower(-0.72,  0.14, castleY - 0.10, 0.28, 1.25, 0.95, 2900, true);  // Left turret
-  castleTower( 0.74,  0.10, castleY - 0.08, 0.30, 1.32, 1.02, 3100, true);  // Right turret
-  castleTower(-0.34, -0.35, castleY + 0.12, 0.24, 1.48, 1.15, 2400, false); // Rear tall spire
-  castleTower( 0.38, -0.32, castleY + 0.10, 0.22, 1.42, 1.05, 2200, false); // Rear right spire
-  // Connecting crystal curtain wall & glowing arched gate
+  castleTower(castleX,        castleZ,        castleY,        0.36, 1.55, 1.38, 3900, true);
+  castleTower(castleX - 0.58, castleZ + 0.12, castleY - 0.08, 0.24, 1.18, 0.96, 2400, true);
+  castleTower(castleX + 0.58, castleZ + 0.08, castleY - 0.06, 0.25, 1.24, 1.00, 2500, true);
+  castleTower(castleX - 0.28, castleZ - 0.30, castleY + 0.12, 0.20, 1.42, 1.16, 1900, false);
+  castleTower(castleX + 0.30, castleZ - 0.28, castleY + 0.10, 0.19, 1.36, 1.08, 1800, false);
+  // Right-rear Alpine Crystal Observatory / Chapel Spire (balances 9:16 portrait & 16:9 landscape!)
+  castleTower(3.15, -9.65, -3.22, 0.28, 1.22, 1.18, 2900, true);
   for (let i = 0; i < 600; i++) {
-    const u = R(-0.75, 0.75), h = random();
-    const isGate = abs(u) < 0.16 && h < 0.62;
-    const col = isGate ? mix(warmGold, champagne, random()) : mix(glacialTeal, frostWhite, h * 0.7);
-    pt(-3, castleX + u, castleY - 0.06 + h * 0.78, castleZ + 0.34, R(1.2, 2.4),
-      mul(col, isGate ? R(0.85, 1.3) : R(0.3, 0.65)), isGate ? 0.6 : 0.3, h);
+    const u = R(-0.62, 0.62), h = random();
+    const isGate = abs(u) < 0.13 && h < 0.58;
+    const col = isGate ? mix(warmGold, champagne, random()) : mix(glacialTeal, frostWhite, h * 0.72);
+    pt(-3, castleX + u, castleY - 0.04 + h * 0.72, castleZ + 0.29, R(1.2, 2.4),
+      mul(col, isGate ? R(0.88, 1.35) : R(0.36, 0.74)), isGate ? 0.6 : 0.3, h);
   }
 
   // 3C. 8 Distant Luminous Frosted Pines flanking the valley (20,000 particles)
   const distantPines = [
-    [-4.85, -7.2, -3.52, 2.35, 0.82],
-    [-2.55, -7.8, -3.50, 1.95, 0.68],
-    [-6.60, -8.4, -3.40, 2.80, 0.98],
-    [-9.20, -9.2, -3.25, 3.10, 1.08],
-    [ 2.75, -7.5, -3.52, 2.20, 0.78],
-    [ 4.25, -7.0, -3.48, 2.65, 0.92],
-    [ 6.40, -8.3, -3.38, 2.95, 1.02],
+    [-4.65, -7.4, -3.52, 2.45, 0.84],
+    [-2.10, -8.2, -3.50, 2.05, 0.72],
+    [-6.50, -8.4, -3.40, 2.85, 0.98],
+    [-9.20, -9.2, -3.25, 3.15, 1.08],
+    [ 2.35, -7.8, -3.52, 2.25, 0.78],
+    [ 4.15, -7.2, -3.48, 2.70, 0.94],
+    [ 6.40, -8.3, -3.38, 2.98, 1.04],
     [ 9.10, -9.0, -3.25, 3.20, 1.10]
   ];
   for (const [px, pz, py, ph, pr] of distantPines) {
@@ -196,10 +195,10 @@ function auroraScene(mark = null) {
       const h = random(), tier = (h * 6) % 1;
       const rad = pr * (1 - h * 0.92) * (0.45 + 0.55 * (1 - tier)) * sqrt(random());
       const a = R(0, TAU);
-      const tip = smoothstepJS(0.55, 1.0, rad / max(0.08, pr * (1 - h * 0.9)));
-      const col = mix(deepTeal, mix(iceCyan, frostWhite, tip * 0.75), 0.25 + 0.55 * h + 0.2 * tip);
+      const tip = smoothstepJS(0.52, 1.0, rad / max(0.08, pr * (1 - h * 0.9)));
+      const col = mix(glacialTeal, mix(iceCyan, frostWhite, tip * 0.82), 0.28 + 0.52 * h + 0.22 * tip);
       pt(-3, px + rad * cos(a), py + h * ph, pz + rad * sin(a),
-        R(1.05, 2.35), mul(col, R(0.18, 0.58)), 0.2, h);
+        R(1.15, 2.55), mul(col, R(0.28, 0.78)), 0.2, h);
     }
   }
 
