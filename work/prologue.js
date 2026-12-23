@@ -233,7 +233,7 @@ function auroraSky(canvas) {
     if (dead || document.hidden) return;
     const b = canvas.getBoundingClientRect(), s = seal.getBoundingClientRect();
     if (b.width < 1 || b.height < 1) return;
-    const ratio = min(2.5, max(1.25, devicePixelRatio), sqrt(3100000 / (b.width * b.height)));
+    const ratio = min(3.0, max(1.25, devicePixelRatio), sqrt(5000000 / (b.width * b.height)));
     const changed = !base || b.width !== w || b.height !== h || ratio !== dpr;
     if (changed) {
       w = b.width; h = b.height; dpr = ratio;

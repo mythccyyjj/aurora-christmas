@@ -1,25 +1,16 @@
-import json, subprocess, sys
+import subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
 
 work = Path(__file__).parent
-sys.path.insert(0, r'C:\Users\57188\ChristmasTree\work\renderer')
-import moderngl as gl
 
-# 1. Run prepare.js to export pixels.bin, shaders.json, rides.bin
-prep = subprocess.run(['node', str(work / 'prepare.js'), '1080', '1920', '30'], cwd=work, capture_output=True, text=True)
-assert prep.returncode == 0, f'prepare.js failed:\n{prep.stdout}\n{prep.stderr}'
-pixels_path = work / 'pixels.bin'
-assert pixels_path.exists() and pixels_path.stat().st_size > 36_000_000, f'pixels.bin missing or small: {pixels_path.stat().st_size if pixels_path.exists() else 0}'
+def prepare(w, h, fps=30):
+    prep = subprocess.run(['node', str(work / 'prepare.js'), str(w), str(h), str(fps)], cwd=work, capture_output=True, text=True)
+    assert prep.returncode == 0, f'prepare.js ({w}x{h}) failed:\n{prep.stdout}\n{prep.stderr}'
+    pixels_path = work / 'pixels.bin'
+    assert pixels_path.exists() and pixels_path.stat().st_size > 36_000_000, 'pixels.bin missing or too small'
 
-# 2. Render 4 key shots via render.py (desktop phoenix, portrait phoenix, portrait settled, portrait snowflake morph)
-# Check render.py compiles all 5 shaders and writes clean PNGs
-import importlib.util
-spec = importlib.util.spec_from_file_location('aurora_render', str(work / 'render.py'))
-mod = importlib.util.module_from_spec(spec)
-
-# Invoke render.py subprocess for desktop 1280x720 and portrait 1080x1920
 def run_shot(w, h, args, names):
     cmd = [sys.executable, str(work / 'render.py'), str(w), str(h), *args]
     res = subprocess.run(cmd, cwd=work, capture_output=True, text=True)
@@ -32,14 +23,19 @@ def run_shot(w, h, args, names):
             dst.unlink()
         src.rename(dst)
 
+# 1. Desktop 16:9 shot with matching desktop hw rides.bin (16-bit HDR f2)
+prepare(1280, 720, 30)
 run_shot(1280, 720, ['6.2,0,1'], ['test-desktop-phoenix.png'])
-run_shot(1080, 1920, ['6.2,0,1', '13.5,0,1', '20.0,0.48,0.94'], [
+
+# 2. Portrait 2K 1440x2560 HDR shots with matching portrait hw rides.bin
+prepare(1440, 2560, 30)
+run_shot(1440, 2560, ['6.2,0,1', '13.5,0,1', '20.0,0.48,0.94'], [
     'test-portrait-phoenix.png',
     'test-portrait-settled.png',
     'test-portrait-snowflake.png',
 ])
 
-# 3. Quantitative image quality & anti-overexposure gates
+# 3. Quantitative image quality & anti-overexposure gates (HDR f2)
 for name in [
     'test-desktop-phoenix.png',
     'test-portrait-phoenix.png',
@@ -58,7 +54,7 @@ for name in [
     assert white_pct < 1.5, f'{name} pure white clipped pixels {white_pct:.3f}% >= 1.5%'
     assert chroma > 0.02, f'{name} lacks polar color contrast (chroma={chroma:.4f})'
 
-# 4. 9:16 portrait signature visibility check on settled frame
+# 4. 9:16 portrait signature visibility + warm castle window framing check on settled frame
 settled = np.asarray(Image.open(work / 'test-portrait-settled.png').convert('RGB'), dtype=np.float32)
 H, W, _ = settled.shape
 sig_roi = settled[int(H * 0.78):int(H * 0.94), int(W * 0.12):int(W * 0.88)]
@@ -67,4 +63,10 @@ sig_max, sig_p95 = float(sig_lum.max()), float(np.percentile(sig_lum, 95.0))
 print(f'signature ROI: max={sig_max:.1f} p95={sig_p95:.1f}')
 assert sig_max > 180.0 and sig_p95 > 40.0, f'signature not clearly visible in 9:16 ROI: max={sig_max}, p95={sig_p95}'
 
-print('PASS test-shaders: all 4 ModernGL renders & exposure/framing gates passed')
+# Castle warm-gold arched windows stay cleanly framed inside left margin (x in 5%..28% W, y in 36%..60% H)
+castle_roi = settled[int(H * 0.36):int(H * 0.60), int(W * 0.04):int(W * 0.30)]
+warm_px = int(((castle_roi[..., 0] > 120) & (castle_roi[..., 0] > castle_roi[..., 2] + 25)).sum())
+print(f'castle warm window pixels inside 9:16 frame at t=13.5: {warm_px}')
+assert warm_px >= 25, f'castle drifted out of 9:16 frame (warm_px={warm_px})'
+
+print('PASS test-shaders: all 4 HDR f2 ModernGL renders, exposure, castle framing & signature gates passed')

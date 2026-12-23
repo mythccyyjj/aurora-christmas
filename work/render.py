@@ -34,8 +34,9 @@ def resize(w, h):
     global viewport, textures, frames, result
     viewport = (w, h)
     textures = []; frames = []
+    # True 16-bit half-float HDR bloom pyramid (dtype='f2') -> zero banding & optical HDR sparkle
     for i in range(6):
-        tex = ctx.texture((max(1, w >> i), max(1, h >> i)), 4)
+        tex = ctx.texture((max(1, w >> i), max(1, h >> i)), 4, dtype='f2')
         tex.filter = gl.LINEAR, gl.LINEAR
         tex.repeat_x = tex.repeat_y = False
         textures.append(tex)
@@ -89,8 +90,8 @@ def animate(out, w, h, fps, top=None, tall=None):
         '-vf', vf + ',scale=in_range=full:out_range=limited:out_color_matrix=bt709,format=yuv420p',
         '-af', 'afade=t=out:st=23.1:d=0.9',
         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-        '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-profile:v', 'high', '-g', str(fps * 2),
-        '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-movflags', '+faststart', out
+        '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-g', str(fps * 2),
+        '-c:a', 'aac', '-ar', '48000', '-b:a', '256k', '-movflags', '+faststart', out
     ], stdin=subprocess.PIPE)
     st = time.perf_counter()
     for i in range(24 * fps):

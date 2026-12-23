@@ -64,7 +64,7 @@ async function launchChrome() {
 
   const port = await new Promise((resolve, reject) => {
     let stderr = '';
-    const timer = setTimeout(() => reject(new Error('Chrome CDP timeout:\n' + stderr)), 15000);
+    const timer = setTimeout(() => reject(new Error('Chrome CDP timeout:\n' + stderr)), 35000);
     proc.stderr.on('data', chunk => {
       stderr += chunk.toString();
       const m = stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//);

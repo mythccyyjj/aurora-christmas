@@ -96,8 +96,8 @@ void main() {
 
   // --- k == -3: Distant 3D alpine peaks, crystal castle & 8 distant pines ---
   if (k == -3) {
-    // Gentle parallax rotation (22% of main tree spin) for sweeping 3D depth
-    pos.xz = roll(-spin * .22) * pos.xz;
+    // Bounded periodic parallax sway: seamless 24s loop & keeps castle/chapel framed inside 9:16 portrait
+    pos.xz = roll(-0.10 * sin(spin)) * pos.xz;
     float isWindow = step(.52, c);
     float shimmer = isWindow > .5
       ? (.85 + .35 * flutter + .65 * flash)
@@ -437,8 +437,8 @@ void main() {
   }
 
   float px = size * pixel;
-  float radius = max(px, 1.55);
-  if (k != 4) col *= min(1., sq(px / radius) * 1.22);
+  float radius = max(px, 1.30);
+  if (k != 4) col *= min(1., sq(px / radius) * 1.18);
   if (px <= .015) ndc += vec2(10.);
   gl_Position = vec4(ndc, 0., 1.);
   gl_PointSize = radius;
@@ -496,7 +496,7 @@ void main(){
     // Soft luminous bokeh snow circle
     rgb *= .60 * exp(-2.7 * r2) + .16 * exp(-sq((r - .76) / .16));
   } else {
-    rgb *= (exp(-3.75 * r2) - .024) * 1.03;
+    rgb *= (exp(-3.95 * r2) - .019) * 1.04;
   }
   result = vec4(rgb, cover);
 }`;

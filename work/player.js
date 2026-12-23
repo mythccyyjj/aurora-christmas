@@ -35,9 +35,12 @@ function startRenderer() {
   resize();
 }
 
-function lost(event) { event.preventDefault(); useCanvas(); resize(); }
+function lost(event) { event.preventDefault(); useCanvas(true); resize(); }
 
-function useCanvas() {
+function useCanvas(skipDispose = false) {
+  canvas.removeEventListener('webglcontextlost', lost);
+  if (!skipDispose) renderer?.dispose?.();
+  renderer = null;
   const next = canvas.cloneNode();
   canvas.replaceWith(next);
   canvas = next;
@@ -48,8 +51,9 @@ function useCanvas() {
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h || !renderer) return;
-  const ratio = Math.min(Math.max(devicePixelRatio || 1, 1), 2.4,
-    Math.sqrt((low ? 940000 : [2700000, 1750000, 1040000][quality]) / (w * h)));
+  // High-DPI native 2K/4K pixel cap on Level 0 (5.2M px, up to 3x DPR) with smooth adaptive fallback
+  const ratio = Math.min(Math.max(devicePixelRatio || 1, 1), 3.0,
+    Math.sqrt((low ? 1100000 : [5200000, 2600000, 1400000][quality]) / (w * h)));
   canvas.width = Math.max(96, Math.round(ratio * w));
   canvas.height = Math.max(96, Math.round(ratio * h));
   renderer.resize(canvas.width, canvas.height);

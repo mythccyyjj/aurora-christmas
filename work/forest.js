@@ -384,9 +384,9 @@ function auroraScene(mark = null) {
     const cy = cos(gb.yaw), sy = sin(gb.yaw);
     const toWorld = (lx, ly, lz) => [cx + lx * cy - lz * sy, by + ly, cz + lx * sy + lz * cy];
     const hw = gb.w * 0.5, hd = gb.d * 0.5;
-    // Box faces + crisp glowing crystal edges (3,400 pts per box)
+    // Box faces + crisp glowing crystal edges (3,400 pts per box, randomized faces so decimation never drops a face)
     for (let i = 0; i < 3400; i++) {
-      const face = i % 6;
+      const face = Math.floor(random() * 6);
       const u = R(-1, 1), v = R(-1, 1);
       let lx = 0, ly = 0, lz = 0, isEdge = false;
       if (face === 0)      { lx = u * hw; ly = (v * 0.5 + 0.5) * gb.h; lz =  hd; isEdge = abs(u) > 0.88 || abs(v) > 0.88; }
@@ -402,9 +402,9 @@ function auroraScene(mark = null) {
       pt(3, wx + 0.005 * G(), wy + 0.005 * G(), wz + 0.005 * G(),
         R(1.2, 2.35) + (isRibbon ? 0.35 : 0), mul(col, energy), gb.ang, 1.0);
     }
-    // Luminous 3D ribbon bow on top of gift box (950 pts per box)
+    // Luminous 3D ribbon bow on top of gift box (950 pts per box, randomized loops so decimation keeps all 4 loops)
     for (let i = 0; i < 950; i++) {
-      const loop = i % 4;
+      const loop = Math.floor(random() * 4);
       const t = R(0, TAU);
       const bowAng = loop * PI * 0.5 + 0.25;
       const rLoop = 0.15 * sin(t * 0.5);

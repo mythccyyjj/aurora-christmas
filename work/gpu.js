@@ -29,14 +29,14 @@ function lightShow(gl, data) {
   gl.bindBuffer(gl.ARRAY_BUFFER, points);
   let count = 0;
 
-  // Smart 3-tier stride budget (1=full ~810k, 2=medium ~440k, 4=light ~230k).
-  // Hero accents (kind 4 baubles, 9 star flares, 14 phoenix glints, 17 signature stars) are NEVER dropped.
+  // Smart 3-tier stride budget (1=full ~816k, 2=medium ~490k, 4=light ~280k).
+  // Uses vertex random seed `a` (index +8) so periodic geometry never aliases, and NEVER drops hero accents (4,9,14,17).
   function budget(stride) {
     let v = data;
     if (stride > 1) {
       let used = 0;
       v = new Float32Array(data.length);
-      const half = Math.ceil(stride * 0.5);
+      const half = Math.max(1.5, stride * 0.5);
       for (let i = 0; i < data.length; i += 12) {
         const k = Math.round(data[i + 7]);
         const step = (k === 1 || k === -3 || k === -2)
@@ -44,7 +44,7 @@ function lightShow(gl, data) {
           : (k === 2 || k === -1 || k === -4 || k === -5 || k === 3 || k === 7 || k === 13 || k === 15 || k === 16)
             ? half
             : 1;
-        if ((i / 12) % step) continue;
+        if (step > 1 && data[i + 8] >= 1 / step) continue;
         for (let j = 0; j < 12; j++) v[used + j] = data[i + j];
         v[used + 3] *= Math.sqrt(step) * 0.92 + 0.08;
         used += 12;
@@ -79,17 +79,26 @@ function lightShow(gl, data) {
     units.push(gl.TEXTURE0 + i);
   }
 
-  function resize(width, height) {
-    w = width; h = height;
+  // Enable 16-bit float HDR bloom render targets when supported (zero 8-bit banding, true optical HDR sparkle)
+  let useHDR = Boolean(gl.getExtension('EXT_color_buffer_float') && gl.getExtension('OES_texture_float_linear'));
+
+  function allocTargets(width, height, hdr) {
     gl.activeTexture(gl.TEXTURE0);
+    const iFmt = hdr ? gl.RGBA16F : gl.RGBA8;
+    const type = hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
     for (let i = 0; i < 6; i++) {
       gl.bindTexture(gl.TEXTURE_2D, surfaces[i]);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, Math.max(1, w >> i), Math.max(1, h >> i), 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(gl.TEXTURE_2D, 0, iFmt, Math.max(1, width >> i), Math.max(1, height >> i), 0, gl.RGBA, type, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target[i]);
-      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-        throw new Error('Framebuffer unavailable');
-      }
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false;
     }
+    return true;
+  }
+
+  function resize(width, height) {
+    w = width; h = height;
+    if (useHDR && !allocTargets(w, h, true)) useHDR = false;
+    if (!useHDR && !allocTargets(w, h, false)) throw new Error('Framebuffer unavailable');
   }
 
   function frame(t, angle, tilt, wish, scale, visit, replay) {

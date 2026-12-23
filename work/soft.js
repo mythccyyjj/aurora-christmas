@@ -112,9 +112,9 @@ function canvasShow(canvas, data) {
         }
       } else {
         if (k === -3) {
-          const pc = cos(angle * 0.22), ps = sin(angle * 0.22);
+          const pAng = 0.10 * sin(angle), pc = cos(pAng), ps = sin(pAng);
           const qx = x * pc + z * ps; z = z * pc - x * ps; x = qx;
-          lum *= 0.52;
+          lum *= 0.56;
         } else if (k === 1 || k === 3 || k === 4 || k === 5 || k === 0) {
           const qx = x * ca + z * sa; z = z * ca - x * sa; x = qx;
           lum *= 0.08 + 0.92 * ease(-0.22, 0.54, z / (Math.hypot(x, z) + 0.01));
@@ -129,9 +129,20 @@ function canvasShow(canvas, data) {
           const dir = d < 0.5 ? 1 : -1.25;
           const m = x * cos(t * dir) - z * sin(t * dir); z = z * cos(t * dir) + x * sin(t * dir); x = m;
         } else if (k === -2) lum *= 0.26;
-        else if (k === 8 || k === 10) {
-          const hh = (a + t / tau) % 1, u = beta * tau + t;
-          x = cos(u) * (4.5 - 3 * hh); z = sin(u) * (4.5 - 3 * hh); y = -3.68 + hh * 7.6; lum *= 0.36;
+        else if (k === 8) {
+          // Radiating topper stardust centered at star topper y = 3.74
+          const ang = z + 2 * t, rad = (2 * t / tau + p.c) % 1;
+          x = cos(ang) * rad * rad * 1.12; y = 3.74 + sin(ang) * rad * rad * 1.12 + 0.24 * rad; z = (a - 0.5) * rad;
+          lum *= (1 - rad) * 0.65;
+        } else if (k === 10) {
+          // Volumetric rising dual-tone aurora fireflies matching crystal.js (no hollow cone outline artifact)
+          const rad = Math.pow(Math.max(0, z), 1.55), ang = 11 * x + tau * a + t;
+          const rise = (y + t / tau) % 1;
+          const rr = 0.42 + 2.95 * (1 - rise) + 2.65 * rad;
+          x = cos(ang) * rr + 0.18 * sin(rise * 22 + beta * 6);
+          y = -3.68 + rise * 8.15;
+          z = sin(ang) * rr;
+          lum *= 0.40 * ease(0, 0.085, rise) * (1 - ease(0.72, 1, rise));
         }
         if (wish && k >= 0 && k <= 9) {
           q = ease(0.017 + 0.11 * a, 0.315 + 0.096 * beta, wish) * (1 - ease(0.59 + 0.106 * beta, 0.868 + 0.131 * a, wish));
