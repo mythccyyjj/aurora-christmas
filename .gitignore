@@ -1,0 +1,8 @@
+.superpowers/
+work/*.bin
+work/*.png
+work/*.mp4
+work/*.wav
+work/shaders.json
+work/__pycache__/
+
