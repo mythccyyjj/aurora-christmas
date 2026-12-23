@@ -277,28 +277,28 @@ function auroraPhoenix(pt, random, mark = null) {
 
   // --- 9. SIGNATURE / UPLOADED LOGO (kind = 16), FLANKING STARS (17), RISING DUST (18) ---
   const ink = mark ? '' : atob(goldInk);
-  const rail = mark ? max(1.0, mark.halfWidth + 0.27) : 2.64;
+  const rail = mark ? max(1.0, mark.halfWidth + 0.27) : 2.58;
   if (mark) {
     const { coords, weight } = mark;
     for (let i = 0; i < coords.length; i += 2) {
-      pt(16, coords[i] + 0.0035 * G(), coords[i + 1] + 0.0035 * G(), 0,
-        R(1.25, 2.02) * weight, mul(sigGrain(), R(0.55, 1.08)), random(), random());
+      pt(16, coords[i] + 0.0026 * G(), coords[i + 1] + 0.0026 * G(), 0,
+        R(1.22, 1.94) * weight, mul(sigGrain(), R(0.58, 1.12)), random(), random());
     }
   }
   for (let i = 0; i < ink.length; i += 4) {
-    const glyph = ink.charCodeAt(i), y = ink.charCodeAt(i + 1), l = ink.charCodeAt(i + 2), r = ink.charCodeAt(i + 3);
-    for (let j = l; j < r; j += 0.92) {
-      if (random() > 0.82) continue;
-      const x = (glyph - 2) * 1.01 + (j - 120) * 0.00483;
-      const vy = (123 - y) * 0.00483;
-      pt(16, x + 0.003 * G(), vy + 0.003 * G(), glyph, R(1.25, 1.98), mul(sigGrain(), R(0.55, 1.08)), random(), random());
+    const strip = ink.charCodeAt(i), y = ink.charCodeAt(i + 1), l = ink.charCodeAt(i + 2), r = ink.charCodeAt(i + 3);
+    for (let j = l; j < r; j += 0.85) {
+      if (random() > 0.84) continue;
+      const x = (strip * 240 + j - 480) * 0.0052;
+      const vy = (122 - y) * 0.0052;
+      pt(16, x + 0.0024 * G(), vy + 0.0024 * G(), strip, R(1.24, 1.95), mul(sigGrain(), R(0.60, 1.14)), random(), random());
     }
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 550; i++) {
       const u = random(), x = side * (rail + min(0.95, 3.34 - rail) * u);
       const col = u < 0.45 ? pearl : mix(iceCyan, champagne, u);
-      pt(16, x, 0.024 + 0.01 * G(), 2 + 2 * side, R(1.35, 2.4), mul(col, 0.72 * (1 - u)), random(), random());
+      pt(16, x, 0.024 + 0.008 * G(), 2 + 2 * side, R(1.28, 2.25), mul(col, 0.76 * (1 - u)), random(), random());
     }
     pt(17, side * (rail - 0.014), 0.024, 0, 56, pearl, 0, random());
   }

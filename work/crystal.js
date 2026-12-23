@@ -436,9 +436,12 @@ void main() {
     }
   }
 
+  // Crisp yet plush crystal sizing across fine detail layers
+  if (k == -3) size *= .88;
+  else if (k == 1 || k == 13 || k == 16) size *= .96;
   float px = size * pixel;
-  float radius = max(px, 1.30);
-  if (k != 4) col *= min(1., sq(px / radius) * 1.18);
+  float radius = max(px, 1.22);
+  if (k != 4) col *= min(1., sq(px / radius) * 1.24);
   if (px <= .015) ndc += vec2(10.);
   gl_Position = vec4(ndc, 0., 1.);
   gl_PointSize = radius;
@@ -496,7 +499,8 @@ void main(){
     // Soft luminous bokeh snow circle
     rgb *= .60 * exp(-2.7 * r2) + .16 * exp(-sq((r - .76) / .16));
   } else {
-    rgb *= (exp(-3.95 * r2) - .019) * 1.04;
+    // Balanced plush-yet-crisp diamond Gaussian core (full volume without cotton-ball haze)
+    rgb *= max(0., exp(-4.85 * r2) - .0078) * 1.18;
   }
   result = vec4(rgb, cover);
 }`;

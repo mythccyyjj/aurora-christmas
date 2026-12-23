@@ -159,7 +159,7 @@ async function launchChrome() {
     assert.strictEqual(await cdp.evalJS(`document.querySelector('.welcome').hidden`), false, 'Gate must remain visible on blank input');
 
     // Review Focus #1: 20-char mixed CJK + Latin + Emoji wrap test
-    await cdp.evalJS(`(() => { const el = document.querySelector('#wish-text'); el.value = '承序员阿杰·Aurora2026✨'; el.dispatchEvent(new Event('input')); document.querySelector('.ignite').click(); })()`);
+    await cdp.evalJS(`(() => { const el = document.querySelector('#wish-text'); el.value = 'CcYyJj·极光星海2026✨'; el.dispatchEvent(new Event('input')); document.querySelector('.ignite').click(); })()`);
     await cdp.waitFor(`document.querySelector('#aurora-wish.awake.playing')`, 25000);
     await sleep(600);
 
@@ -187,12 +187,23 @@ async function launchChrome() {
     await cdp.waitFor(`document.querySelector('#aurora-wish.awake.playing')`, 25000);
     await sleep(600);
 
-    // Return to edit, restore default "承序员阿杰", capture desktop phoenix, settled, and snowflake morph
+    // Return to edit, restore default "圣诞快乐", capture desktop phoenix, settled, snowflake morph & live FPS
     await cdp.evalJS(`document.querySelector('[data-edit]').click()`);
     await cdp.waitFor(`!document.querySelector('.welcome').hidden`);
-    await cdp.evalJS(`(() => { document.querySelector('.attach').click(); const el = document.querySelector('#wish-text'); el.value = '承序员阿杰'; document.querySelector('.ignite').click(); })()`);
+    await cdp.evalJS(`(() => { document.querySelector('.attach').click(); const el = document.querySelector('#wish-text'); el.value = '圣诞快乐'; document.querySelector('.ignite').click(); })()`);
     await cdp.waitFor(`document.querySelector('#aurora-wish.awake.playing')`, 25000);
-    await sleep(5400);
+    await sleep(1600);
+    const fpsStats = await cdp.evalJS(`new Promise(res => {
+      const times = []; let n = 0;
+      const step = now => { times.push(now); if (++n < 90) requestAnimationFrame(step); else {
+        const dt = (times[times.length - 1] - times[0]) / (times.length - 1);
+        const c = document.querySelector('.sky canvas');
+        res({ fps: +(1000 / dt).toFixed(1), ms: +dt.toFixed(1), cw: c.width, ch: c.height });
+      }};
+      requestAnimationFrame(step);
+    })`);
+    console.log('Desktop live WebGL2 telemetry:', fpsStats);
+    await sleep(3400);
     await cdp.shot('e2e-desktop-phoenix.png');
     await sleep(3400);
     await cdp.shot('e2e-desktop-settled.png');

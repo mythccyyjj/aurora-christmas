@@ -22,11 +22,23 @@ const mod = (v, m) => ((v % m) + m) % m, clamp = (v, x, y) => Math.max(x, Math.m
 let scene = null, playing = false;
 
 function startRenderer() {
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   if (gl) {
     try {
       renderer = lightShow(gl, scene.data);
       canvas.addEventListener('webglcontextlost', lost, { once: true });
+      const small = Math.min(stage.clientWidth || innerWidth, stage.clientHeight || innerHeight) < 560;
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpuName = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '') : '';
+      const integrated = /Intel|UHD|Iris|HD Graphics|Mali|Adreno|SwiftShader/i.test(gpuName);
+      if (small) {
+        quality = 1; renderer.budget(2.6);
+      } else if (integrated) {
+        // Lock silky 55-60fps immediately on integrated GPUs with crisp native viewport + plump compensated particles
+        quality = 1; renderer.budget(2.4);
+      }
+      resize();
+      return;
     } catch (e) {
       console.warn(e.message);
       useCanvas();
@@ -51,12 +63,19 @@ function useCanvas(skipDispose = false) {
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h || !renderer) return;
-  // High-DPI native 2K/4K pixel cap on Level 0 (5.2M px, up to 3x DPR) with smooth adaptive fallback
-  const ratio = Math.min(Math.max(devicePixelRatio || 1, 1), 3.0,
-    Math.sqrt((low ? 1100000 : [5200000, 2600000, 1400000][quality]) / (w * h)));
+  // Crisp native 1080p-2K resolution across all WebGL2 tiers without excessive iGPU fillrate stall
+  const ratio = Math.min(Math.max(devicePixelRatio || 1, 1), 2.2,
+    Math.sqrt((low ? 1040000 : [2800000, 2250000, 1750000][quality]) / (w * h)));
   canvas.width = Math.max(96, Math.round(ratio * w));
   canvas.height = Math.max(96, Math.round(ratio * h));
-  renderer.resize(canvas.width, canvas.height);
+  try {
+    renderer.resize(canvas.width, canvas.height);
+  } catch (e) {
+    console.warn(e.message);
+    if (!low && quality < 2) { quality = 2; renderer.budget(3.4); resize(); return; }
+    if (!low) { useCanvas(); resize(); return; }
+    throw e;
+  }
   hasFrame = false; previous = 0; schedule();
 }
 
@@ -72,11 +91,11 @@ function tick(now) {
   const dt = ms ? Math.min(ms / 1000, 0.25) : 0;
   previous = now;
   if (!low && ms && hasFrame && !paused) {
-    slow = Math.max(0, slow + (ms > 48 ? 1 : ms > 38 ? 0 : -0.8));
-    if (slow > 14 && quality < 2) {
-      quality++; renderer.budget(quality === 1 ? 2 : 4);
+    slow = Math.max(0, slow + (ms > 34 ? 1 : ms > 26 ? 0 : -0.8));
+    if (slow > 12 && quality < 2) {
+      quality++; renderer.budget(quality === 1 ? 2.0 : 3.4);
       slow = 0; resize();
-    } else if (quality === 2 && slow > 28 && ms > 95) {
+    } else if (quality === 2 && slow > 32 && ms > 95) {
       useCanvas(); resize(); slow = 0;
     }
   }

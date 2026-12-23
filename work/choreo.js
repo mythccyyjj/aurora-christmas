@@ -52,15 +52,16 @@ function phoenixFlight(visit, hw) {
   const headAng = pitch - 0.05 + 0.06 * sin(visit * 3.1 - 1.0);
   setBone(2, hx, hy, headAng, S);
 
-  // Wingbeat cycle (~1.08 Hz, graceful soaring strokes with wrist/tip lag)
-  const flapPhase = visit * 1.08 * tau;
+  // Expressive Disney-timing wingbeat cycle (~1.12 Hz: powerful downstroke, graceful gliding upstroke)
+  const flapPhase = visit * 1.12 * tau;
+  const stroke = ph => sin(ph) - 0.18 * sin(2 * ph);
 
-  // 3-6: Near wing (sweeps dynamically from high crest down past belly)
+  // 3-6: Near wing (sweeps dramatically from high crest down past belly with smooth tip follow-through)
   const nearBase = at(0, 0.14, 0.22);
-  const nw0 = pitch + 1.55 + 0.62 * sin(flapPhase);
-  const nw1 = nw0 - 0.28 + 0.38 * sin(flapPhase - 0.55);
-  const nw2 = nw1 - 0.32 + 0.36 * sin(flapPhase - 1.15);
-  const nw3 = nw2 - 0.24 + 0.32 * sin(flapPhase - 1.75);
+  const nw0 = pitch + 1.52 + 0.60 * stroke(flapPhase);
+  const nw1 = nw0 - 0.26 + 0.38 * stroke(flapPhase - 0.52);
+  const nw2 = nw1 - 0.30 + 0.36 * stroke(flapPhase - 1.10);
+  const nw3 = nw2 - 0.22 + 0.30 * stroke(flapPhase - 1.68);
   setBone(3, nearBase[0], nearBase[1], nw0, S);
   const n1 = at(3, 0.86, 0);
   setBone(4, n1[0], n1[1], nw1, S);
@@ -77,10 +78,10 @@ function phoenixFlight(visit, hw) {
 
   // 11-14: Far wing (raised heroic 3/4 silhouette above and slightly ahead of torso)
   const farBase = at(0, 0.34, 0.32);
-  const fw0 = pitch + 1.18 + 0.46 * sin(flapPhase + 0.42);
-  const fw1 = fw0 - 0.16 + 0.34 * sin(flapPhase - 0.18);
-  const fw2 = fw1 - 0.22 + 0.30 * sin(flapPhase - 0.78);
-  const fw3 = fw2 - 0.18 + 0.26 * sin(flapPhase - 1.38);
+  const fw0 = pitch + 1.18 + 0.45 * stroke(flapPhase + 0.38);
+  const fw1 = fw0 - 0.16 + 0.33 * stroke(flapPhase - 0.20);
+  const fw2 = fw1 - 0.22 + 0.29 * stroke(flapPhase - 0.78);
+  const fw3 = fw2 - 0.18 + 0.25 * stroke(flapPhase - 1.36);
   setBone(11, farBase[0], farBase[1], fw0, S * 0.92);
   const f1 = at(11, 0.82, 0);
   setBone(12, f1[0], f1[1], fw1, S * 0.92);

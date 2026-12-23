@@ -88,7 +88,7 @@ submit.addEventListener('click', async e => {
     if (!stopSky) stopSky = auroraSky(one('canvas.night'));
   } finally {
     entering = false; attach.disabled = false; submit.disabled = false;
-    submit.querySelector('span').textContent = '点亮极光树';
+    submit.querySelector('span').textContent = '点亮圣诞树';
   }
 });
 

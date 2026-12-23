@@ -1,6 +1,6 @@
 // High-resolution text & uploaded Logo image contour point sampler.
 async function traceLogo(text, file) {
-  if (!file && text === '承序员阿杰') return null;
+  if (!file && text === '圣诞快乐') return null;
   const tile = document.createElement('canvas'), ctx = tile.getContext('2d', { willReadFrequently: true });
   const font = '224px "STXingkai","华文行楷","Kaiti SC","STKaiti","KaiTi","DFKai-SB","Noto Serif SC","Songti SC","Microsoft YaHei",serif';
   if (file) {

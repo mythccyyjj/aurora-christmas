@@ -29,14 +29,14 @@ function lightShow(gl, data) {
   gl.bindBuffer(gl.ARRAY_BUFFER, points);
   let count = 0;
 
-  // Smart 3-tier stride budget (1=full ~816k, 2=medium ~490k, 4=light ~280k).
+  // Smart 3-tier stride budget (supports fractional strides like 1.8 / 3.2 for silky 60fps on iGPU & mobile).
   // Uses vertex random seed `a` (index +8) so periodic geometry never aliases, and NEVER drops hero accents (4,9,14,17).
   function budget(stride) {
     let v = data;
     if (stride > 1) {
       let used = 0;
       v = new Float32Array(data.length);
-      const half = Math.max(1.5, stride * 0.5);
+      const half = Math.max(1.25, stride * 0.62);
       for (let i = 0; i < data.length; i += 12) {
         const k = Math.round(data[i + 7]);
         const step = (k === 1 || k === -3 || k === -2)
@@ -46,7 +46,8 @@ function lightShow(gl, data) {
             : 1;
         if (step > 1 && data[i + 8] >= 1 / step) continue;
         for (let j = 0; j < 12; j++) v[used + j] = data[i + j];
-        v[used + 3] *= Math.sqrt(step) * 0.92 + 0.08;
+        // Plump & crisp compensation keeps full lush visual density even at locked 60fps iGPU stride
+        v[used + 3] *= Math.sqrt(step) * 0.62 + 0.38;
         used += 12;
       }
       v = v.subarray(0, used);
@@ -67,6 +68,7 @@ function lightShow(gl, data) {
   gl.useProgram(show.program);
 
   let w = 0, h = 0;
+  const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
   for (let i = 0; i < 6; i++) {
     gl.uniform1i(show[i ? 'b' + i : 'src'], i);
     const texture = gl.createTexture(), buffer = gl.createFramebuffer();
@@ -74,31 +76,34 @@ function lightShow(gl, data) {
     gl.bindTexture(gl.TEXTURE_2D, texture);
     for (const prop of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, prop, gl.LINEAR);
     for (const prop of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, prop, gl.CLAMP_TO_EDGE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_BASE_LEVEL, 0);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 0);
     units.push(gl.TEXTURE0 + i);
   }
+  gl.bindTexture(gl.TEXTURE_2D, null);
 
-  // Enable 16-bit float HDR bloom render targets when supported (zero 8-bit banding, true optical HDR sparkle)
-  let useHDR = Boolean(gl.getExtension('EXT_color_buffer_float') && gl.getExtension('OES_texture_float_linear'));
-
-  function allocTargets(width, height, hdr) {
+  // Fast mobile-hardened RGBA8 FBOs (2x fillrate & half bandwidth of RGBA16F on Intel iGPU / mobile for locked 60fps!)
+  function allocTargets(width, height, iFmt, type) {
     gl.activeTexture(gl.TEXTURE0);
-    const iFmt = hdr ? gl.RGBA16F : gl.RGBA8;
-    const type = hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
     for (let i = 0; i < 6; i++) {
+      const tw = Math.max(1, width >> i), th = Math.max(1, height >> i);
       gl.bindTexture(gl.TEXTURE_2D, surfaces[i]);
-      gl.texImage2D(gl.TEXTURE_2D, 0, iFmt, Math.max(1, width >> i), Math.max(1, height >> i), 0, gl.RGBA, type, null);
+      gl.texImage2D(gl.TEXTURE_2D, 0, iFmt, tw, th, 0, gl.RGBA, type, null);
+      gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, target[i]);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, surfaces[i], 0);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return false;
     }
     return true;
   }
 
   function resize(width, height) {
-    w = width; h = height;
-    if (useHDR && !allocTargets(w, h, true)) useHDR = false;
-    if (!useHDR && !allocTargets(w, h, false)) throw new Error('Framebuffer unavailable');
+    if (gl.isContextLost()) throw new Error('WebGL context lost');
+    w = Math.max(1, Math.min(width, maxTex));
+    h = Math.max(1, Math.min(height, maxTex));
+    const ok = allocTargets(w, h, gl.RGBA8, gl.UNSIGNED_BYTE) || allocTargets(w, h, gl.RGBA, gl.UNSIGNED_BYTE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) throw new Error('Framebuffer unavailable');
   }
 
   function frame(t, angle, tilt, wish, scale, visit, replay) {

@@ -60,7 +60,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(700);
     await evalJS(`(() => { const el = document.querySelector('#wish-text'); el.value = ''; el.focus(); })()`);
 
-    const name = '承序员阿杰';
+    const name = '圣诞快乐';
     const totalFrames = 120; // 4.0s captured at 30fps, smoothly frame-doubled/blended to 60fps for 2K60 splice
     for (let f = 0; f < totalFrames; f++) {
       if (f >= 24 && f < 74) {

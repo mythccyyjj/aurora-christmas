@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#03081a">
-  <title>极光星海 · 承序员阿杰</title>
+  <title>极光圣诞 · 圣诞快乐</title>
   <style>
     :root { color-scheme:dark; background:#03081a; }
     * { box-sizing:border-box; }

@@ -147,21 +147,21 @@ function auroraSky(canvas) {
     motifs = [];
     for (let k = 0; k < 12; k++) {
       const [x, y] = tips[k], [u, v] = tips[(k + 1) % 12];
-      g.fillStyle = k % 2 ? '#80d8ff' : '#d8f6ff'; g.globalAlpha = k % 2 ? 0.08 : 0.20;
+      g.fillStyle = k % 2 ? '#84dcff' : '#ffe4a8'; g.globalAlpha = k % 2 ? 0.10 : 0.24;
       g.beginPath(); g.moveTo(0, 0); g.lineTo(x, y); g.lineTo(u, v); g.closePath(); g.fill();
       const size = clamp(r / 45) * 0.62 + 0.48;
       for (let i = 0; i < max(150, r * 4.5); i++) {
         const f = random(), d = i % 3 ? sqrt(random()) : 1;
         const X = (x + (u - x) * f) * d + bell() * 0.45, Y = (y + (v - y) * f) * d + bell() * 0.45;
-        const a = i % 3 ? (k % 2 ? 0.28 : 0.54) : 0.95;
-        stamp(g, i % 5 === 0 ? gold : cyan, X, Y, (1.02 + random() ** 2 * 1.55) * size, a * (0.42 + random() * 0.58));
+        const a = i % 3 ? (k % 2 ? 0.30 : 0.56) : 0.96;
+        stamp(g, i % 2 === 0 ? gold : cyan, X, Y, (1.02 + random() ** 2 * 1.55) * size, a * (0.44 + random() * 0.56));
         if (i % 7 === 0) stamp(g, glow, X, Y, size * 6.0, a * 0.26);
         if (i % 21 === 0) motifs.push([X, Y, random() * TAU, size]);
       }
-      g.strokeStyle = '#e8fbff'; g.globalAlpha = 0.80; g.lineWidth = 0.85;
+      g.strokeStyle = '#fff5d8'; g.globalAlpha = 0.84; g.lineWidth = 0.9;
       g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke();
       if (!(k % 2)) {
-        g.globalAlpha = 0.58; g.lineWidth = 0.65; g.beginPath(); g.moveTo(x, y); g.lineTo(0, 0); g.stroke();
+        g.globalAlpha = 0.62; g.lineWidth = 0.68; g.beginPath(); g.moveTo(x, y); g.lineTo(0, 0); g.stroke();
       }
     }
     // Delicate diamond orbital halo around the 6-point crystal star

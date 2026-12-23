@@ -314,15 +314,15 @@ function auroraScene(mark = null) {
             let col = mix(baseCol, tipCol, f * f * (0.5 + 0.5 * e));
             const spark = random();
             let extraSize = 0;
-            if (spark > 0.97) {
-              // 3% diamond dispersion micro-sparks (cyan, rose-pink, champagne-gold, violet)
+            if (spark > 0.955) {
+              // 4.5% diamond dispersion micro-sparks (white, champagne-gold, rose-pink, aurora violet)
               const sp = random();
-              const prism = sp < 0.40 ? frostWhite : sp < 0.65 ? champagne : sp < 0.85 ? roseCrystal : violet;
-              col = mix(col, prism, R(0.55, 0.95));
-              extraSize = 1.05;
+              const prism = sp < 0.36 ? frostWhite : sp < 0.68 ? champagne : sp < 0.86 ? roseCrystal : violet;
+              col = mix(col, prism, R(0.60, 0.96));
+              extraSize = 1.25;
             }
-            pt(1, x + dx + 0.026 * G(), y + dy1 + 0.026 * G(), z + dz + 0.026 * G(),
-              R(1.52, 3.28) + extraSize, mul(col, brightness * R(0.32, 1.02)), u, f);
+            pt(1, x + dx + 0.019 * G(), y + dy1 + 0.019 * G(), z + dz + 0.019 * G(),
+              R(1.78, 3.68) + extraSize, mul(col, brightness * R(0.42, 1.22)), u, f);
           }
           if (random() < 0.0092 && u > 0.34) lampSpots.push([x, y + 0.026, z]);
         }
@@ -399,8 +399,8 @@ function auroraScene(mark = null) {
       const [wx, wy, wz] = toWorld(lx, ly, lz);
       const col = isRibbon ? gb.ribCol : isEdge ? mix(gb.boxCol, frostWhite, 0.58) : gb.boxCol;
       const energy = isRibbon ? R(0.62, 1.12) : isEdge ? R(0.55, 0.98) : R(0.20, 0.54);
-      pt(3, wx + 0.005 * G(), wy + 0.005 * G(), wz + 0.005 * G(),
-        R(1.2, 2.35) + (isRibbon ? 0.35 : 0), mul(col, energy), gb.ang, 1.0);
+      pt(3, wx + 0.0025 * G(), wy + 0.0025 * G(), wz + 0.0025 * G(),
+        R(1.05, 2.05) + (isRibbon ? 0.30 : 0), mul(col, energy), gb.ang, 1.0);
     }
     // Luminous 3D ribbon bow on top of gift box (950 pts per box, randomized loops so decimation keeps all 4 loops)
     for (let i = 0; i < 950; i++) {
